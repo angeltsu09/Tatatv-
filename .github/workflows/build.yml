@@ -8,15 +8,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Crear iconos
+      - name: Crear iconos y pantalla de inicio
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          convert -size 80x80 xc:'#2563eb' icon.png
-          convert -size 130x130 xc:'#2563eb' largeIcon.png
+          convert -size 400x400 xc:'#2563eb' -fill white -draw "roundrectangle 60,110 340,280 24,24" -fill '#2563eb' -draw "polygon 175,150 175,240 255,195" -fill white -draw "rectangle 150,305 250,320" store400.png
+          convert store400.png -resize 130x130 largeIcon.png
+          convert store400.png -resize 80x80 icon.png
+          convert -size 1920x1080 xc:'#0b1020' \( store400.png -resize 360x360 \) -gravity center -composite splash.png
       - run: npm i -g @webos-tools/cli
       - run: mkdir out && ares-package . -o out --no-minify
       - uses: actions/upload-artifact@v4
         with:
           name: tatatv-ipk
           path: out/*.ipk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icono-400
+          path: store400.png
